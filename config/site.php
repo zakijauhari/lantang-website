@@ -17,4 +17,18 @@ return [
     */
     'contact_email' => env('SITE_CONTACT_EMAIL', 'redaksi@lantang.com'),
     'contact_address' => env('SITE_CONTACT_ADDRESS', 'Indonesia'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Editorial coverage scopes (TEMPORARY / NEEDS OWNER APPROVAL)
+    |--------------------------------------------------------------------------
+    | Non-binding labels only. This is NOT regional master data and creates no
+    | article-to-region relation. A region schema requires explicit approval.
+    */
+    'coverage_scopes' => [
+        'lokal' => 'Lokal',
+        'kabupaten_kota' => 'Kabupaten/Kota',
+        'provinsi' => 'Provinsi/Regional',
+        'nasional' => 'Nasional',
+    ],
 ];

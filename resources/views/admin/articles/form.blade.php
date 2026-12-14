@@ -41,6 +41,20 @@
                     <label for="source">Sumber (opsional)</label>
                     <textarea class="textarea" id="source" name="source" rows="3">{{ old('source', $article->source) }}</textarea>
                 </div>
+                <div class="field">
+                    <label for="type">Jenis Konten *</label>
+                    <select class="select" id="type" name="type">
+                        @foreach(['news' => 'Berita', 'opinion' => 'Opini', 'contributor' => 'Kontributor', 'advertorial' => 'Advertorial (konten berbayar)', 'sastra' => 'Sastra'] as $typeKey => $typeLabel)
+                            <option value="{{ $typeKey }}" @selected(old('type', $article->type ?? 'news') === $typeKey)>{{ $typeLabel }}</option>
+                        @endforeach
+                    </select>
+                    <div class="help">Advertorial wajib memiliki pengungkapan transparansi dan akan diberi label di halaman publik.</div>
+                </div>
+                <div class="field">
+                    <label for="disclosure">Pengungkapan Transparansi</label>
+                    <textarea class="textarea" id="disclosure" name="disclosure" rows="3">{{ old('disclosure', $article->disclosure) }}</textarea>
+                    <div class="help">Wajib untuk advertorial: cantumkan identitas pengiklan/pihak yang membiayai konten.</div>
+                </div>
             </div>
 
             <div>

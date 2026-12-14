@@ -113,6 +113,20 @@ class Article extends Model
             && $this->deleted_at === null;
     }
 
+    /**
+     * Paid-content transparency flag. Uses the existing articles.type column;
+     * no schema change is required.
+     */
+    public function isAdvertorial(): bool
+    {
+        return $this->type === 'advertorial';
+    }
+
+    public function advertorialLabel(): string
+    {
+        return 'KONTEN BERBAYAR — ADVERTORIAL';
+    }
+
     public function getImageUrlAttribute(): string
     {
         $media = $this->relationLoaded('featuredImage') ? $this->featuredImage : null;

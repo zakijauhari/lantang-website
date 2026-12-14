@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\EditorialWorkflowService;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Media;
@@ -16,7 +17,10 @@ use Illuminate\Validation\ValidationException;
 
 class ArticleController extends Controller
 {
-    private const STATUSES = ['draft', 'review', 'approved', 'published', 'scheduled', 'archived'];
+    private const STATUSES = EditorialWorkflowService::STATUSES;
+
+    /** Content types supported by the existing articles.type column/schema. */
+    private const TYPES = ['news', 'opinion', 'contributor', 'advertorial', 'sastra'];
 
     public function index(Request $request): View
     {
@@ -95,12 +99,14 @@ class ArticleController extends Controller
         $data['body'] = \App\Support\HtmlSanitizer::sanitize($data['body']);
         $data['reading_time'] = $this->estimateReadingTime($data['body']);
         $data = $this->normalizeStatus($data, $user, null);
+        EditorialWorkflowService::guard(null, $data['status'], $user);
 
         $tagIds = $data['tag_ids'] ?? [];
         unset($data['tag_ids']);
 
         $article = Article::query()->create($data);
         $article->tags()->sync($tagIds);
+        EditorialWorkflowService::logTransition($article, EditorialWorkflowService::STATUS_DRAFT, $data['status'], $user, $request);
 
         return redirect()->route('admin.articles.edit', $article)->with('status', 'Artikel berhasil dibuat.');
     }
@@ -128,17 +134,20 @@ class ArticleController extends Controller
         $data = $this->validated($request, $article);
         $user = $request->user();
 
+        $fromStatus = (string) $article->status;
         $data['updated_by'] = $user->id;
         $data['slug'] = $this->uniqueSlug($data['slug'] ?: Str::slug($data['title']), $article->id);
         $data['body'] = \App\Support\HtmlSanitizer::sanitize($data['body']);
         $data['reading_time'] = $this->estimateReadingTime($data['body']);
         $data = $this->normalizeStatus($data, $user, $article);
+        EditorialWorkflowService::guard($article, $data['status'], $user);
 
         $tagIds = $data['tag_ids'] ?? [];
         unset($data['tag_ids']);
 
         $article->update($data);
         $article->tags()->sync($tagIds);
+        EditorialWorkflowService::logTransition($article, $fromStatus, $data['status'], $user, $request);
 
         return redirect()->route('admin.articles.edit', $article)->with('status', 'Artikel berhasil diperbarui.');
     }
@@ -167,7 +176,8 @@ class ArticleController extends Controller
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
             'featured_image_id' => ['nullable', 'integer', Rule::exists('media', 'id')],
             'status' => ['required', 'string', Rule::in(self::STATUSES)],
-            'type' => ['nullable', 'string', 'max:20'],
+            'type' => ['nullable', 'string', Rule::in(self::TYPES)],
+            'disclosure' => ['nullable', 'string', 'max:5000'],
             'is_featured' => ['nullable', 'boolean'],
             'is_breaking' => ['nullable', 'boolean'],
             'allow_comments' => ['nullable', 'boolean'],
@@ -192,6 +202,14 @@ class ArticleController extends Controller
 
         $data['slug'] = $slug;
         $data['type'] = $data['type'] ?? 'news';
+        if ($data['type'] === 'advertorial' && trim((string) ($data['disclosure'] ?? '')) === '') {
+            throw ValidationException::withMessages([
+                'disclosure' => 'Konten advertorial wajib mencantumkan pengungkapan transparansi (mis. identitas pengiklan).',
+            ]);
+        }
+        $data['disclosure'] = $data['type'] === 'advertorial'
+            ? trim((string) $data['disclosure'])
+            : null;
         $data['robots'] = $data['robots'] ?? 'index,follow';
         $data['language'] = 'id';
         $data['is_featured'] = $request->boolean('is_featured');
@@ -205,8 +223,6 @@ class ArticleController extends Controller
     private function normalizeStatus(array $data, $user, ?Article $article): array
     {
         $status = $data['status'];
-        $canPublish = $user && $user->can('article.publish', $article);
-
         // Separation of duties: no self-approval/publish of own article.
         $isOwnArticle = $article && (int) $article->author_id === (int) $user?->id;
         $isOwnNewArticle = !$article; // creator becomes author
@@ -217,9 +233,6 @@ class ArticleController extends Controller
         }
 
         $canPublish = $user && $user->can('article.publish', $article);
-        if ($isOwnNewArticle && !$canPublish) {
-            // non-publisher already handled by downgrade below
-        }
 
         // Non-publisher cannot approve/publish/schedule
         if (!$canPublish) {

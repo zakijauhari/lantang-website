@@ -11,6 +11,15 @@
                 @endif
             </div>
 
+            @if($article->isAdvertorial())
+                <div class="advertorial-disclosure" role="note" style="margin:0 0 16px;padding:12px 14px;border:1px solid #b45309;background:#fffbeb;border-radius:6px;font:600 13px Arial,sans-serif;color:#7c2d12;">
+                    <span>{{ $article->advertorialLabel() }}</span>
+                    @if(trim((string) $article->disclosure) !== '')
+                        <span style="display:block;margin-top:6px;font-weight:400;">{{ $article->disclosure }}</span>
+                    @endif
+                </div>
+            @endif
+
             <header class="article-header">
                 <p class="eyebrow">{{ $article->category_name }}</p>
                 <h1 class="article-title">{{ $article->title }}</h1>
