@@ -1,0 +1,6 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ece7dd"/><stop offset="100%" stop-color="#d8d1c4"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <text x="600" y="395" font-family="Georgia,serif" font-size="44" fill="#6a6864" text-anchor="middle">LANTANG.COM</text>
+  <text x="600" y="445" font-family="Arial,sans-serif" font-size="18" fill="#8a8680" text-anchor="middle" letter-spacing="6">JERNIH BERSUARA</text>
+</svg>

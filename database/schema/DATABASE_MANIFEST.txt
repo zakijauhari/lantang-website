@@ -1,0 +1,311 @@
+LANTANG.COM - DATABASE MANIFEST
+================================
+Sumber        : lantang_db @ 127.0.0.1:3309 - MySQL Community Server 9.7.4
+Dibuat        : 2026-11-16
+Total tabel   : 57
+Total kolom   : 546
+Total FK      : 86
+
+RINGKASAN PER MODUL
+-------------------
+01_USER_AUTHENTICATION.sql | 10 tabel | 77 kolom | 9 FK | Autentikasi & Otorisasi Pengguna
+02_NEWS_EDITORIAL.sql | 14 tabel | 144 kolom | 37 FK | Editorial Berita & Artikel
+03_CATEGORIES_TAGS.sql | 4 tabel | 25 kolom | 5 FK | Kategori & Tag
+04_MEDIA_MANAGEMENT.sql | 2 tabel | 30 kolom | 4 FK | Manajemen Media
+05_READER_INTERACTION.sql | 4 tabel | 54 kolom | 11 FK | Interaksi Pembaca
+06_ADVERTISEMENT.sql | 7 tabel | 86 kolom | 14 FK | Periklanan
+07_WEBSITE_CMS.sql | 5 tabel | 49 kolom | 5 FK | CMS Website
+08_SYSTEM_INFRASTRUCTURE.sql | 11 tabel | 81 kolom | 1 FK | Infrastruktur Sistem
+
+DETAIL TABEL
+-------------
+
+[01_USER_AUTHENTICATION.sql]
+  users
+    kolom       : 21
+    primary key : id
+    foreign key : users_avatar_media_id_foreign (avatar_media_id) -> media (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  user_profiles
+    kolom       : 17
+    primary key : id
+    foreign key : user_profiles_user_id_foreign (user_id) -> users (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : user_profiles_verified_by_foreign (verified_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  roles
+    kolom       : 5
+    primary key : id
+    foreign key : -
+  permissions
+    kolom       : 5
+    primary key : id
+    foreign key : -
+  model_has_roles
+    kolom       : 3
+    primary key : role_id,model_id,model_type
+    foreign key : model_has_roles_role_id_foreign (role_id) -> roles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  model_has_permissions
+    kolom       : 3
+    primary key : permission_id,model_id,model_type
+    foreign key : model_has_permissions_permission_id_foreign (permission_id) -> permissions (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  role_has_permissions
+    kolom       : 2
+    primary key : permission_id,role_id
+    foreign key : role_has_permissions_permission_id_foreign (permission_id) -> permissions (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : role_has_permissions_role_id_foreign (role_id) -> roles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  login_attempts
+    kolom       : 8
+    primary key : id
+    foreign key : login_attempts_user_id_foreign (user_id) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  email_verifications
+    kolom       : 10
+    primary key : id
+    foreign key : email_verifications_user_id_foreign (user_id) -> users (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  password_reset_tokens
+    kolom       : 3
+    primary key : email
+    foreign key : -
+
+[02_NEWS_EDITORIAL.sql]
+  articles
+    kolom       : 35
+    primary key : id
+    foreign key : articles_approved_by_foreign (approved_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : articles_assigned_editor_id_foreign (assigned_editor_id) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : articles_author_id_foreign (author_id) -> users (id) ON DELETE NO ACTION ON UPDATE NO ACTION
+    foreign key : articles_category_id_foreign (category_id) -> categories (id) ON DELETE NO ACTION ON UPDATE NO ACTION
+    foreign key : articles_created_by_foreign (created_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : articles_featured_image_id_foreign (featured_image_id) -> media (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : articles_og_image_id_foreign (og_image_id) -> media (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : articles_updated_by_foreign (updated_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  article_authors
+    kolom       : 7
+    primary key : id
+    foreign key : article_authors_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_authors_user_id_foreign (user_id) -> users (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  article_submissions
+    kolom       : 11
+    primary key : id
+    foreign key : article_submissions_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_submissions_assigned_editor_id_foreign (assigned_editor_id) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : article_submissions_submitted_by_foreign (submitted_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  article_assignments
+    kolom       : 10
+    primary key : id
+    foreign key : article_assignments_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_assignments_assigned_by_foreign (assigned_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : article_assignments_editor_id_foreign (editor_id) -> users (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  article_approvals
+    kolom       : 10
+    primary key : id
+    foreign key : article_approvals_approver_id_foreign (approver_id) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : article_approvals_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_approvals_submission_id_foreign (submission_id) -> article_submissions (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  article_reviews
+    kolom       : 10
+    primary key : id
+    foreign key : article_reviews_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_reviews_reviewer_id_foreign (reviewer_id) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : article_reviews_submission_id_foreign (submission_id) -> article_submissions (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  article_revisions
+    kolom       : 12
+    primary key : id
+    foreign key : article_revisions_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_revisions_category_id_foreign (category_id) -> categories (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : article_revisions_changed_by_foreign (changed_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  article_status_history
+    kolom       : 8
+    primary key : id
+    foreign key : article_status_history_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_status_history_changed_by_foreign (changed_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  article_sources
+    kolom       : 10
+    primary key : id
+    foreign key : article_sources_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  article_media
+    kolom       : 5
+    primary key : article_id,media_id,role
+    foreign key : article_media_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_media_media_id_foreign (media_id) -> media (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  article_related
+    kolom       : 5
+    primary key : article_id,related_article_id
+    foreign key : article_related_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_related_related_article_id_foreign (related_article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  article_views
+    kolom       : 6
+    primary key : id
+    foreign key : article_views_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  article_daily_stats
+    kolom       : 5
+    primary key : id
+    foreign key : article_daily_stats_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  article_reports
+    kolom       : 10
+    primary key : id
+    foreign key : article_reports_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_reports_handled_by_foreign (handled_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : article_reports_reporter_id_foreign (reporter_id) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+
+[03_CATEGORIES_TAGS.sql]
+  categories
+    kolom       : 14
+    primary key : id
+    foreign key : categories_parent_id_foreign (parent_id) -> categories (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  tags
+    kolom       : 6
+    primary key : id
+    foreign key : -
+  article_category
+    kolom       : 3
+    primary key : article_id,category_id
+    foreign key : article_category_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_category_category_id_foreign (category_id) -> categories (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  article_tag
+    kolom       : 2
+    primary key : article_id,tag_id
+    foreign key : article_tag_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : article_tag_tag_id_foreign (tag_id) -> tags (id) ON DELETE CASCADE ON UPDATE NO ACTION
+
+[04_MEDIA_MANAGEMENT.sql]
+  media
+    kolom       : 22
+    primary key : id
+    foreign key : media_folder_id_foreign (folder_id) -> media_folders (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : media_uploaded_by_foreign (uploaded_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  media_folders
+    kolom       : 8
+    primary key : id
+    foreign key : media_folders_created_by_foreign (created_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : media_folders_parent_id_foreign (parent_id) -> media_folders (id) ON DELETE SET NULL ON UPDATE NO ACTION
+
+[05_READER_INTERACTION.sql]
+  comments
+    kolom       : 15
+    primary key : id
+    foreign key : comments_approved_by_foreign (approved_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : comments_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : comments_parent_id_foreign (parent_id) -> comments (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : comments_user_id_foreign (user_id) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  comment_reports
+    kolom       : 10
+    primary key : id
+    foreign key : comment_reports_comment_id_foreign (comment_id) -> comments (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : comment_reports_handled_by_foreign (handled_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : comment_reports_reporter_id_foreign (reporter_id) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  contact_messages
+    kolom       : 15
+    primary key : id
+    foreign key : contact_messages_article_id_foreign (article_id) -> articles (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : contact_messages_handled_by_foreign (handled_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  correction_requests
+    kolom       : 14
+    primary key : id
+    foreign key : correction_requests_article_id_foreign (article_id) -> articles (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : correction_requests_handled_by_foreign (handled_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+
+[06_ADVERTISEMENT.sql]
+  advertisers
+    kolom       : 13
+    primary key : id
+    foreign key : advertisers_user_id_foreign (user_id) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  advertisement_positions
+    kolom       : 9
+    primary key : id
+    foreign key : -
+  advertisements
+    kolom       : 22
+    primary key : id
+    foreign key : advertisements_advertiser_id_foreign (advertiser_id) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : advertisements_advertiser_profile_id_foreign (advertiser_profile_id) -> advertisers (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : advertisements_created_by_foreign (created_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : advertisements_media_id_foreign (media_id) -> media (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : advertisements_position_id_foreign (position_id) -> advertisement_positions (id) ON DELETE NO ACTION ON UPDATE NO ACTION
+  advertisement_inquiries
+    kolom       : 17
+    primary key : id
+    foreign key : advertisement_inquiries_advertiser_id_foreign (advertiser_id) -> advertisers (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : advertisement_inquiries_handled_by_foreign (handled_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : advertisement_inquiries_placement_id_foreign (placement_id) -> advertisement_positions (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  advertisement_clicks
+    kolom       : 7
+    primary key : id
+    foreign key : advertisement_clicks_advertisement_id_foreign (advertisement_id) -> advertisements (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : advertisement_clicks_article_id_foreign (article_id) -> articles (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  advertisement_daily_stats
+    kolom       : 6
+    primary key : id
+    foreign key : advertisement_daily_stats_advertisement_id_foreign (advertisement_id) -> advertisements (id) ON DELETE CASCADE ON UPDATE NO ACTION
+  banners
+    kolom       : 12
+    primary key : id
+    foreign key : banners_created_by_foreign (created_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : banners_media_id_foreign (media_id) -> media (id) ON DELETE SET NULL ON UPDATE NO ACTION
+
+[07_WEBSITE_CMS.sql]
+  pages
+    kolom       : 15
+    primary key : id
+    foreign key : pages_author_id_foreign (author_id) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+    foreign key : pages_og_image_id_foreign (og_image_id) -> media (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  menus
+    kolom       : 5
+    primary key : id
+    foreign key : -
+  menu_items
+    kolom       : 12
+    primary key : id
+    foreign key : menu_items_menu_id_foreign (menu_id) -> menus (id) ON DELETE CASCADE ON UPDATE NO ACTION
+    foreign key : menu_items_parent_id_foreign (parent_id) -> menu_items (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  redirects
+    kolom       : 8
+    primary key : id
+    foreign key : -
+  settings
+    kolom       : 9
+    primary key : id
+    foreign key : settings_updated_by_foreign (updated_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+
+[08_SYSTEM_INFRASTRUCTURE.sql]
+  activity_logs
+    kolom       : 12
+    primary key : id
+    foreign key : -
+  notifications
+    kolom       : 8
+    primary key : id
+    foreign key : -
+  system_notifications
+    kolom       : 11
+    primary key : id
+    foreign key : system_notifications_created_by_foreign (created_by) -> users (id) ON DELETE SET NULL ON UPDATE NO ACTION
+  newsletter_subscribers
+    kolom       : 11
+    primary key : id
+    foreign key : -
+  migrations
+    kolom       : 3
+    primary key : id
+    foreign key : -
+  cache
+    kolom       : 3
+    primary key : key
+    foreign key : -
+  cache_locks
+    kolom       : 3
+    primary key : key
+    foreign key : -
+  sessions
+    kolom       : 6
+    primary key : id
+    foreign key : -
+  jobs
+    kolom       : 7
+    primary key : id
+    foreign key : -
+  job_batches
+    kolom       : 10
+    primary key : id
+    foreign key : -
+  failed_jobs
+    kolom       : 7
+    primary key : id
+    foreign key : -
