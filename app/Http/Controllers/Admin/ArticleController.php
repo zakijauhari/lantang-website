@@ -36,7 +36,10 @@ class ArticleController extends Controller
             });
         }
         if ($request->filled('status')) {
-            $query->where('status', $request->query('status'));
+            $status = (string) $request->query('status');
+            if (in_array($status, self::STATUSES, true)) {
+                $query->where('status', $status);
+            }
         }
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->query('category_id'));

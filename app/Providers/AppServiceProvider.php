@@ -46,8 +46,11 @@ class AppServiceProvider extends ServiceProvider
                 return true;
             }
 
+            // Permission name is explicit: only own draft content may be edited by contributor.
+            // Once submitted/reviewed/approved/published/archived, editorial control applies.
             return $user->hasPermission('article.update_own_draft')
-                && (int) $article->author_id === (int) $user->id;
+                && (int) $article->author_id === (int) $user->id
+                && (string) $article->status === 'draft';
         });
 
         Gate::define('article.delete', function (User $user, Article $article) {

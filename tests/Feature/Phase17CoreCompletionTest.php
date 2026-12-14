@@ -277,7 +277,8 @@ class Phase17CoreCompletionTest extends TestCase
         $this->assertSame('review', $article->fresh()->status);
         $this->assertNull($article->fresh()->published_at);
 
-        $own = $this->article($author, $this->category(), ['status' => 'review']);
+        // Contributor may edit own draft, but cannot self-publish/approve.
+        $own = $this->article($author, $this->category(), ['status' => 'draft']);
         $this->actingAs($author)->put(route('admin.articles.update', $own), $this->updatePayload($own, 'published'))
             ->assertRedirect();
         $this->assertSame('review', $own->fresh()->status);
@@ -381,5 +382,33 @@ class Phase17CoreCompletionTest extends TestCase
         $this->actingAs($tech)->get(route('admin.contributor-applications.index'))->assertStatus(403);
         $this->actingAs($tech)->get(route('admin.contributor-applications.show', $application))->assertStatus(403);
         $this->assertSame('pending', $application->fresh()->status);
+    }
+
+    public function test_contributor_cannot_edit_own_article_after_editorial_lock(): void
+    {
+        $author = $this->makeUser('ContribLock', 'p17-lock@example.test', Rbac::ROLE_CONTRIBUTOR);
+        $editor = $this->makeUser('EditorLock', 'p17-editorlock@example.test', Rbac::ROLE_EDITOR);
+        $category = $this->category();
+
+        foreach (['review', 'approved', 'scheduled', 'published', 'archived'] as $status) {
+            $article = $this->article($author, $category, [
+                'status' => $status,
+                'published_at' => in_array($status, ['published', 'scheduled'], true) ? now()->subMinute() : null,
+                'approved_by' => in_array($status, ['approved', 'scheduled', 'published'], true) ? $editor->id : null,
+                'approved_at' => in_array($status, ['approved', 'scheduled', 'published'], true) ? now() : null,
+            ]);
+
+            $this->actingAs($author)->put(route('admin.articles.update', $article), $this->updatePayload($article, $status, [
+                'title' => 'Diubah Kontributor',
+            ]))->assertStatus(403);
+
+            $this->assertSame($article->title, $article->fresh()->title, "Contributor must not edit own {$status} article.");
+        }
+
+        $draft = $this->article($author, $category, ['status' => 'draft']);
+        $this->actingAs($author)->put(route('admin.articles.update', $draft), $this->updatePayload($draft, 'draft', [
+            'title' => 'Draft boleh diubah',
+        ]))->assertRedirect();
+        $this->assertSame('Draft boleh diubah', $draft->fresh()->title);
     }
 }
