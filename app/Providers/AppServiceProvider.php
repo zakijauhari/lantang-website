@@ -58,9 +58,11 @@ class AppServiceProvider extends ServiceProvider
                 return true;
             }
 
+            // Permission name is explicit: only own draft may be deleted by contributor.
+            // After editorial submission/lock, deletion requires editorial delete permission.
             return $user->hasPermission('article.delete_own_draft')
                 && (int) $article->author_id === (int) $user->id
-                && in_array((string) $article->status, ['draft', 'review', 'revision_required'], true);
+                && (string) $article->status === 'draft';
         });
 
         Gate::define('article.publish', function (User $user, ?Article $article = null) {

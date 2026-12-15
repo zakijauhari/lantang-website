@@ -45,9 +45,9 @@ class ArticleController extends Controller
             $query->where('category_id', $request->query('category_id'));
         }
 
-        // Penulis sees own articles only
+        // Users with only own-article visibility (e.g. contributor/legacy penulis) must not see others' articles.
         $user = $request->user();
-        if ($user && $user->hasRole('penulis') && !$user->canManageEditorial()) {
+        if ($user && !$user->hasPermission('article.view')) {
             $query->where('author_id', $user->id);
         }
 

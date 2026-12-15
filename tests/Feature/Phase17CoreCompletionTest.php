@@ -411,4 +411,19 @@ class Phase17CoreCompletionTest extends TestCase
         ]))->assertRedirect();
         $this->assertSame('Draft boleh diubah', $draft->fresh()->title);
     }
+
+    public function test_contributor_article_index_is_scoped_to_own_articles_only(): void
+    {
+        $contributor = $this->makeUser('ContribIdx', 'p19-contrib-idx@example.test', Rbac::ROLE_CONTRIBUTOR);
+        $other = $this->makeUser('OtherAuthor', 'p19-other@example.test', Rbac::ROLE_EDITOR);
+        $category = $this->category();
+
+        $own = $this->article($contributor, $category, ['status' => 'draft', 'title' => 'OWN_ARTICLE_VISIBLE']);
+        $foreign = $this->article($other, $category, ['status' => 'review', 'title' => 'FOREIGN_ARTICLE_HIDDEN']);
+
+        $response = $this->actingAs($contributor)->get(route('admin.articles.index'));
+        $response->assertOk();
+        $response->assertSee('OWN_ARTICLE_VISIBLE');
+        $response->assertDontSee('FOREIGN_ARTICLE_HIDDEN');
+    }
 }
