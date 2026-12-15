@@ -25,7 +25,6 @@
 </head>
 <body class="site-body">
     <a class="skip-link" href="#konten-utama">Langsung ke konten</a>
-</div>
 
     <x-site.header :categories="$categories" :active-category="$activeCategory" />
 

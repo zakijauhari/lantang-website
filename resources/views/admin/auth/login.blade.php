@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex,nofollow">
-    <title>{{ $title ?? 'Login Admin — {{ config('site.name') }}' }}</title>
+    <title>{{ $title ?? ('Login Admin - ' . config('site.name')) }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <style>
         :root{--bg:#f7f6f3;--surface:#fff;--ink:#1a1a18;--muted:#6b6a66;--line:#e6e2db;--brand:#b91c1c;--brand-dark:#991b1b;}
