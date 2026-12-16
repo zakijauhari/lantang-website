@@ -16,7 +16,7 @@
                 <p class="eyebrow">Bantuan</p>
                 <h2 class="section-title section-title-sm">Coba langkah berikut</h2>
                 <p class="section-lead">Periksa kembali alamat halaman, gunakan pencarian, atau buka rubrik yang tersedia.</p>
-                <div class="hero-actions" style="margin-top:1rem;">
+                <div class="hero-actions">
                     <a class="btn-secondary" href="{{ route('search') }}">Buka pencarian</a>
                     <a class="btn-secondary" href="{{ route('contact') }}">Hubungi redaksi</a>
                 </div>

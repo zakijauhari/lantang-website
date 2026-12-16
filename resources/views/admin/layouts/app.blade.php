@@ -6,129 +6,66 @@
     <meta name="robots" content="noindex,nofollow">
     <title>{{ $title ?? ('Admin - ' . config('site.name')) }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <style>
-        :root{--bg:#f7f6f3;--surface:#ffffff;--ink:#1a1a18;--muted:#6b6a66;--line:#e6e2db;--brand:#b91c1c;--brand-dark:#991b1b;--ok:#166534;--warn:#92400e;--danger:#b91c1c;--radius:12px;}
-        *{box-sizing:border-box} body{margin:0;font-family:Georgia,"Times New Roman",serif;background:var(--bg);color:var(--ink);}
-        a{color:var(--brand);text-decoration:none} a:hover{text-decoration:underline}
-        .admin-shell{display:flex;min-height:100vh}
-        .sidebar{width:260px;background:#fff;border-right:1px solid var(--line);padding:24px 18px;position:sticky;top:0;align-self:flex-start;min-height:100vh}
-        .brand{display:block;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-        .brand-mark{font-size:28px;font-weight:700;letter-spacing:.04em;color:var(--ink)}
-        .brand-mark span{color:var(--brand)}
-        .brand-sub{display:block;margin-top:4px;font-size:12px;color:var(--muted);font-family:Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-        .nav-group{margin-bottom:18px}
-        .nav-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px;font-family:Arial,sans-serif}
-        .nav-link{display:block;padding:10px 12px;border-radius:8px;color:var(--ink);font-family:Arial,sans-serif;font-size:14px}
-        .nav-link:hover{background:#faf7f5;text-decoration:none}
-        .nav-link.active{background:#fceaea;color:var(--brand);font-weight:700}
-        .main{flex:1;min-width:0}
-        .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-        .topbar-title{margin:0;font-size:22px}
-        .topbar-meta{font-family:Arial,sans-serif;font-size:13px;color:var(--muted)}
-        .content{padding:28px}
-        .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:20px}
-        .grid{display:grid;gap:16px}
-        .grid.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
-        .stat{padding:18px;border:1px solid var(--line);border-radius:10px;background:#fff}
-        .stat-label{font-family:Arial,sans-serif;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-        .stat-value{font-size:30px;font-weight:700;margin-top:6px}
-        .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font:14px Arial,sans-serif;cursor:pointer}
-        .btn:hover{text-decoration:none;background:#fafafa}
-        .btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
-        .btn-primary:hover{background:var(--brand-dark);color:#fff}
-        .btn-danger{color:#991b1b;border-color:#fecaca;background:#fff}
-        .table-wrap{overflow:auto}
-        table{width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px}
-        th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-        th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-        .muted{color:var(--muted)}
-        .badge{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px;background:#f3f4f6;color:#374151}
-        .badge.published{background:#dcfce7;color:#166534}.badge.draft{background:#f3f4f6;color:#374151}
-        .badge.review,.badge.pending_review{background:#fef3c7;color:#92400e}.badge.scheduled{background:#dbeafe;color:#1d4ed8}
-        .badge.approved{background:#e0f2fe;color:#075985}.badge.archived{background:#ede9fe;color:#5b21b6}
-        .alert{padding:12px 14px;border-radius:8px;margin-bottom:16px;font-family:Arial,sans-serif;font-size:14px}
-        .alert-success{background:#ecfdf5;color:#166534;border:1px solid #bbf7d0}
-        .alert-error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
-        .field{margin-bottom:16px}
-        .field label{display:block;margin-bottom:6px;font:600 13px Arial,sans-serif}
-        .input,.select,.textarea{width:100%;padding:10px 12px;border:1px solid #d8d3cc;border-radius:8px;font:14px Arial,sans-serif;background:#fff;color:var(--ink)}
-        .textarea{min-height:140px;resize:vertical;line-height:1.5}
-        .textarea.body{min-height:320px}
-        .form-grid{display:grid;grid-template-columns:2fr 1fr;gap:20px}
-        .help{margin-top:6px;font:12px Arial,sans-serif;color:var(--muted)}
-        .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-        .actions{display:flex;gap:8px;flex-wrap:wrap}
-        .searchbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-        .searchbar .input,.searchbar .select{width:auto;min-width:180px}
-        .pagination{margin-top:16px;font-family:Arial,sans-serif;font-size:14px}
-        .checkbox{display:flex;gap:8px;align-items:flex-start;font-family:Arial,sans-serif;font-size:14px}
-        .checkbox input{margin-top:3px}
-        .mobile-toggle{display:none}
-        :focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-        @media (max-width: 980px){.form-grid{grid-template-columns:1fr}.grid.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-        @media (max-width: 760px){
-            .admin-shell{display:block}.sidebar{position:static;width:auto;min-height:auto;border-right:0;border-bottom:1px solid var(--line);display:none}
-            .sidebar.open{display:block}.mobile-toggle{display:inline-flex}.topbar{padding:14px 16px}.content{padding:16px}
-            .grid.stats{grid-template-columns:1fr}.searchbar .input,.searchbar .select{width:100%}
-            table{font-size:13px} th,td{padding:10px 8px}
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/fonts.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
 </head>
 <body>
 @php($user = auth()->user())
 <div class="admin-shell">
+    <div class="scrim" id="adminScrim"></div>
     <aside class="sidebar" id="adminSidebar">
         <a class="brand" href="{{ route('admin.dashboard') }}">
-            <div class="brand-mark">LAN<span>TANG</span></div>
-            <span class="brand-sub">{{ config('site.tagline') }} &mdash; Admin</span>
+            <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2140e6"/><circle cx="11.5" cy="16" r="4.6" fill="#ffc21a"/><path d="M18.5 10.5a8 8 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M23.5 7.2a13 13 0 0 1 0 17.6" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/></svg>
+            <div><div class="brand-mark">Lantang<span>.</span></div>
+            <span class="brand-sub">Ruang redaksi</span></div>
         </a>
         <div class="nav-group">
             <p class="nav-label">Editorial</p>
-            <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Dashboard</a>
-            <a class="nav-link {{ request()->routeIs('admin.articles.*') ? 'active' : '' }}" href="{{ route('admin.articles.index') }}">Artikel</a>
-            <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}">Kategori</a>
-            <a class="nav-link {{ request()->routeIs('admin.tags.*') ? 'active' : '' }}" href="{{ route('admin.tags.index') }}">Tag</a>
-            <a class="nav-link {{ request()->routeIs('admin.media.*') ? 'active' : '' }}" href="{{ route('admin.media.index') }}">Media</a>
+            <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h6V4H4v9zm0 7h6v-5H4v5zm10 0h6v-9h-6v9zm0-16v5h6V4h-6z"/></svg>Dashboard</a>
+            <a class="nav-link {{ request()->routeIs('admin.articles.*') ? 'active' : '' }}" href="{{ route('admin.articles.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3zm8 1.5V8h3.5M9 12h7M9 16h7"/></svg>Artikel</a>
+            <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}" href="{{ route('admin.categories.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h7v7H4V5zm9 0h7v7h-7V5zM4 14h7v6H4v-6zm9 0h7v6h-7v-6z"/></svg>Kategori</a>
+            <a class="nav-link {{ request()->routeIs('admin.tags.*') ? 'active' : '' }}" href="{{ route('admin.tags.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8L3 12zm5-4h.01"/></svg>Tag</a>
+            <a class="nav-link {{ request()->routeIs('admin.media.*') ? 'active' : '' }}" href="{{ route('admin.media.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4V5zm0 11l5-5 4 4 3-3 4 4M9 9h.01"/></svg>Media</a>
         </div>
         <div class="nav-group">
             <p class="nav-label">Situs</p>
-            <a class="nav-link {{ request()->routeIs('admin.pages.*') ? 'active' : '' }}" href="{{ route('admin.pages.index') }}">Halaman</a>
-            <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}">Pengaturan</a>
-            <a class="nav-link" href="{{ route('home') }}" target="_blank" rel="noopener">Lihat Website</a>
+            <a class="nav-link {{ request()->routeIs('admin.pages.*') ? 'active' : '' }}" href="{{ route('admin.pages.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5V4zm3 4h8M8 12h8M8 16h5"/></svg>Halaman</a>
+            <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm7.4 4a7.5 7.5 0 0 0 0-2l2-1.5-2-3.5-2.3.9a7.5 7.5 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.5 7.5 0 0 0-1.7 1L6.6 6 4.6 9.5 6.6 11a7.5 7.5 0 0 0 0 2l-2 1.5 2 3.5 2.3-.9a7.5 7.5 0 0 0 1.7 1L11 21h4l.4-2.9a7.5 7.5 0 0 0 1.7-1l2.3.9 2-3.5-2-1.5z"/></svg>Pengaturan</a>
+            <a class="nav-link" href="{{ route('home') }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Lihat Website</a>
         </div>
         @php($adminUser = request()->user())
         @if($adminUser && ($adminUser->hasPermission('users.manage') || $adminUser->hasPermission('users.view') || $adminUser->hasPermission('roles.manage') || $adminUser->hasPermission('audit.view')))
         <div class="nav-group">
             <p class="nav-label">Administrasi</p>
             @if($adminUser->hasPermission('users.manage') || $adminUser->hasPermission('users.view') || $adminUser->hasPermission('roles.manage'))
-                <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">Pengguna</a>
+                <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-6 9a6 6 0 0 1 12 0M16 4a4 4 0 0 1 0 7m2 3a6 6 0 0 1 3 6"/></svg>Pengguna</a>
             @endif
             @if($adminUser->hasPermission('contributor_application.review'))
-                <a class="nav-link {{ request()->routeIs('admin.contributor-applications.*') ? 'active' : '' }}" href="{{ route('admin.contributor-applications.index') }}">Pengajuan Kontributor</a>
+                <a class="nav-link {{ request()->routeIs('admin.contributor-applications.*') ? 'active' : '' }}" href="{{ route('admin.contributor-applications.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5V4zm3 5h8M8 13h5m-5 4h3"/></svg>Pengajuan Kontributor</a>
             @endif
             @if($adminUser->hasPermission('roles.manage') || $adminUser->hasPermission('users.manage') || $adminUser->hasPermission('audit.view'))
-                <a class="nav-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" href="{{ route('admin.roles.index') }}">Role & Permission</a>
+                <a class="nav-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" href="{{ route('admin.roles.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3zm-3 9l2 2 4-4"/></svg>Role & Permission</a>
             @endif
             @if($adminUser->hasPermission('audit.view'))
-                <a class="nav-link {{ request()->routeIs('admin.audit-logs.*') ? 'active' : '' }}" href="{{ route('admin.audit-logs.index') }}">Audit Log</a>
+                <a class="nav-link {{ request()->routeIs('admin.audit-logs.*') ? 'active' : '' }}" href="{{ route('admin.audit-logs.index') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/></svg>Audit Log</a>
             @endif
         </div>
         @endif
-        <div class="nav-group">
-            <p class="nav-label">Akun</p>
-            <div class="nav-link" style="background:#fafafa;">{{ $user?->name }}<br><span class="muted">{{ $user?->email }}</span></div>
-            <form method="POST" action="{{ route('admin.logout') }}" style="margin-top:10px;">
+        <div class="nav-user">
+            <strong>{{ $user?->name }}</strong><br><span class="muted">{{ $user?->email }}</span>
+            <form method="POST" action="{{ route('admin.logout') }}">
                 @csrf
-                <button type="submit" class="btn" style="width:100%;justify-content:center;">Logout</button>
+                <button type="submit" class="btn">Keluar</button>
             </form>
         </div>
     </aside>
     <main class="main">
         <header class="topbar">
             <div>
-                <button type="button" class="btn mobile-toggle" id="sidebarToggle" aria-controls="adminSidebar" aria-expanded="false">Menu</button>
+                <div class="topbar-lead">
+                <button type="button" class="btn mobile-toggle" id="sidebarToggle" aria-controls="adminSidebar" aria-expanded="false" aria-label="Buka menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
                 <h1 class="topbar-title">@yield('heading', $heading ?? 'Dashboard')</h1>
-                <div class="topbar-meta">{{ config('site.name') }} - {{ config('site.tagline') }}</div>
+                </div>
             </div>
             <div class="topbar-meta">{{ now()->locale('id')->translatedFormat('l, d F Y') }}</div>
         </header>
@@ -156,9 +93,12 @@
 </div>
 <script>
   (function(){
-    var btn=document.getElementById('sidebarToggle');
-    var sb=document.getElementById('adminSidebar');
-    if(btn&&sb){btn.addEventListener('click',function(){var open=sb.classList.toggle('open');btn.setAttribute('aria-expanded',String(open));});}
+    var btn=document.getElementById('sidebarToggle'),sb=document.getElementById('adminSidebar'),sc=document.getElementById('adminScrim');
+    if(!btn||!sb)return;
+    function set(o){sb.classList.toggle('open',o);if(sc)sc.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o));}
+    btn.addEventListener('click',function(){set(!sb.classList.contains('open'));});
+    if(sc)sc.addEventListener('click',function(){set(false);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false);});
   })();
 </script>
 </body>

@@ -13,32 +13,31 @@
 @endphp
 
 <article class="featured-news">
-    <a class="featured-media" href="{{ route('article.show', $slug) }}">
-        <img src="{{ $image }}" alt="{{ $title }}" class="featured-img" fetchpriority="high">
-        <div class="featured-overlay"></div>
-    </a>
+    <div class="featured-media">
+        <img src="{{ $image }}" alt="" class="featured-img" fetchpriority="high">
+    </div>
+    <div class="featured-overlay"></div>
     <div class="featured-body">
-        <div class="news-meta">
-            @if($categorySlug)
-                <a class="news-kicker news-kicker-light" href="{{ route('category.show', $categorySlug) }}">{{ $categoryName }}</a>
-            @else
-                <span class="news-kicker news-kicker-light">{{ $categoryName }}</span>
-            @endif
-            <span class="meta-dot" aria-hidden="true"></span>
-            <time class="news-date" datetime="{{ $dateIso }}">{{ $dateLabel }}</time>
-        </div>
-        <p class="eyebrow eyebrow-light">Laporan Utama</p>
+        <span class="featured-flag">Laporan utama</span>
         <h2 class="featured-title">
-            <a class="news-link news-link-light" href="{{ route('article.show', $slug) }}">{{ $title }}</a>
+            <a class="news-link" href="{{ route('article.show', $slug) }}">{{ $title }}</a>
         </h2>
         <p class="featured-excerpt">{{ $excerpt }}</p>
+        <div class="news-meta">
+            @if($categorySlug)
+                <a class="news-kicker" href="{{ route('category.show', $categorySlug) }}">{{ $categoryName }}</a>
+            @else
+                <span class="news-kicker">{{ $categoryName }}</span>
+            @endif
+            <time class="news-date" datetime="{{ $dateIso }}">{{ $dateLabel }}</time>
+        </div>
         <div class="featured-footer">
             <div class="news-byline news-byline-light">
                 <span class="news-author">Oleh {{ $author }}</span>
                 <span class="meta-dot" aria-hidden="true"></span>
                 <span class="news-read">{{ $readTime }}</span>
             </div>
-            <a class="btn-read" href="{{ route('article.show', $slug) }}">Baca selengkapnya <span aria-hidden="true">→</span></a>
+            <a class="btn-read" href="{{ route('article.show', $slug) }}">Baca selengkapnya</a>
         </div>
     </div>
 </article>

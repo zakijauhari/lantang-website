@@ -21,7 +21,7 @@
                         @endif
 
                         @forelse($applications as $app)
-                            <div style="padding:14px 0; border-bottom:1px solid #ece7df;">
+                            <div style="padding:14px 0; border-bottom:1px solid var(--line);">
                                 <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
                                     <div>
                                         <strong>Pengajuan #{{ $app->id }}</strong>
@@ -29,11 +29,11 @@
                                     </div>
                                     <div>
                                         @if($app->status === 'pending')
-                                            <span class="pill" style="background:#fff7ed;color:#9a3412;">Menunggu peninjauan</span>
+                                            <span class="pill" style="background:var(--lantern-soft);color:var(--ink);">Menunggu peninjauan</span>
                                         @elseif($app->status === 'approved')
-                                            <span class="pill" style="background:#ecfdf5;color:#166534;">Disetujui</span>
+                                            <span class="pill" style="background:var(--ok-soft);color:var(--ok);">Disetujui</span>
                                         @elseif($app->status === 'rejected')
-                                            <span class="pill" style="background:#fef2f2;color:#991b1b;">Ditolak</span>
+                                            <span class="pill" style="background:var(--danger-soft);color:var(--danger);">Ditolak</span>
                                         @endif
                                     </div>
                                 </div>

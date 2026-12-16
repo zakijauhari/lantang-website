@@ -43,7 +43,7 @@
                             <p class="sidebar-text">Anda belum pernah mengirim komentar.</p>
                         @endforelse
 
-                        <div style="margin-top:20px;">{{ $comments->links() }}</div>
+                        <div style="margin-top:20px;">{{ $comments->links('vendor.pagination.lantang') }}</div>
                     </div>
                 </div>
             </div>

@@ -1,68 +1,20 @@
 <x-layouts.public :title="$title" :meta-description="$metaDescription" :categories="$categories" :active-category="$activeCategory">
     <section class="hero-section">
         <div class="container">
-            <div class="section-head section-head-row">
-                <div>
-                    <p class="eyebrow">Laporan Utama</p>
-                    <h1 class="section-title visually-accented">Kabar yang jernih, suara yang lantang.</h1>
-                </div>
-                <p class="section-lead">Kuratasi berita dan konteks dari redaksi Lantang.com.</p>
-            </div>
-
             @if($featured)
-                <x-news.featured :article="$featured" />
-            @else
-                <div class="empty-state">
-                    <p class="eyebrow">Belum ada berita</p>
-                    <h2 class="section-title section-title-sm">Berita utama akan tampil di sini.</h2>
-                    <p class="section-lead">Saat artikel dipublikasikan, laporan utama akan muncul otomatis di beranda.</p>
-                </div>
-            @endif
-        </div>
-    </section>
+                <div class="hero-grid">
+                    <x-news.featured :article="$featured" />
 
-    <section class="section">
-        <div class="container">
-            <div class="home-grid">
-                <div class="home-main">
-                    <div class="section-head">
-                        <p class="eyebrow">Terbaru</p>
-                        <div class="section-head-row">
-                            <h2 class="section-title">Berita Terbaru</h2>
-                            <a class="section-link" href="{{ route('search') }}">Jelajahi semua <span aria-hidden="true">→</span></a>
-                        </div>
-                    </div>
-
-                    @if($latest->count() > 0)
-                        <div class="news-grid">
-                            @foreach ($latest as $article)
-                                <x-news.card :article="$article" />
-                            @endforeach
-                        </div>
-                    @else
-                        <div class="empty-state">
-                            <p class="eyebrow">Belum ada artikel</p>
-                            <h3 class="section-title section-title-sm">Belum ada berita terbaru untuk ditampilkan.</h3>
-                            <p class="section-lead">Artikel yang sudah dipublikasikan akan muncul di bagian ini.</p>
-                        </div>
-                    @endif
-                </div>
-
-                <aside class="home-sidebar" aria-label="Sisi editorial">
-                    <div class="sidebar-block">
-                        <div class="section-head">
-                            <p class="eyebrow">Terpopuler</p>
-                            <h2 class="section-title section-title-sm">Paling Banyak Dibaca</h2>
-                        </div>
+                    <aside class="hero-panel" aria-label="Berita terpopuler">
+                        <h2 class="section-title section-title-sm">Paling banyak dibaca</h2>
                         @if($popular->count() > 0)
                             <ol class="popular-list">
-                                @foreach ($popular as $index => $article)
-                                    @php $catSlug = $article->category_slug; @endphp
+                                @foreach ($popular->take(4) as $index => $article)
                                     <li class="popular-item">
-                                        <span class="popular-rank">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                        <span class="popular-rank">{{ $index + 1 }}</span>
                                         <div class="popular-body">
-                                            @if($catSlug)
-                                                <a class="popular-kicker" href="{{ route('category.show', $catSlug) }}">{{ $article->category_name }}</a>
+                                            @if($article->category_slug)
+                                                <a class="popular-kicker" href="{{ route('category.show', $article->category_slug) }}">{{ $article->category_name }}</a>
                                             @else
                                                 <span class="popular-kicker">{{ $article->category_name }}</span>
                                             @endif
@@ -75,18 +27,50 @@
                         @else
                             <p class="sidebar-text">Belum ada data populer.</p>
                         @endif
+                    </aside>
+                </div>
+            @else
+                <div class="empty-state">
+                    <h1 class="section-title section-title-sm">Berita utama akan tampil di sini.</h1>
+                    <p class="section-lead">Saat artikel dipublikasikan, laporan utama akan muncul otomatis di beranda.</p>
+                </div>
+            @endif
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="home-grid">
+                <div class="home-main">
+                    <div class="section-head section-head-row">
+                        <h2 class="section-title">Berita terbaru</h2>
+                        <a class="section-link" href="{{ route('search') }}">Jelajahi semua <span aria-hidden="true">&rarr;</span></a>
                     </div>
 
+                    @if($latest->count() > 0)
+                        <div class="news-grid">
+                            @foreach ($latest as $article)
+                                <x-news.card :article="$article" />
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="empty-state">
+                            <h3 class="section-title section-title-sm">Belum ada berita terbaru untuk ditampilkan.</h3>
+                            <p class="section-lead">Artikel yang sudah dipublikasikan akan muncul di bagian ini.</p>
+                        </div>
+                    @endif
+                </div>
+
+                <aside class="home-sidebar" aria-label="Sisi editorial">
                     <div class="sidebar-block sidebar-block-accent">
-                        <p class="eyebrow">Catatan Redaksi</p>
+                        <p class="eyebrow">Catatan redaksi</p>
                         <h2 class="section-title section-title-sm">Jernih bukan berarti ragu.</h2>
                         <p class="sidebar-text">Lantang.com hadir untuk menyampaikan fakta dengan konteks yang utuh, bahasa yang bisa dipahami, dan keberanian untuk tetap bertanya.</p>
-                        <a class="text-link" href="{{ route('about') }}">Baca tentang redaksi <span aria-hidden="true">→</span></a>
+                        <a class="text-link" href="{{ route('about') }}">Baca tentang redaksi</a>
                     </div>
 
                     <div class="sidebar-block">
-                        <p class="eyebrow">Pilihan Redaksi</p>
-                        <h2 class="section-title section-title-sm">Artikel Pilihan</h2>
+                        <h2 class="section-title section-title-sm">Pilihan redaksi</h2>
                         @if($editorPicks->count() > 0)
                             <div class="pick-list">
                                 @foreach ($editorPicks as $article)
@@ -111,12 +95,9 @@
     @if($categoryHighlights->count() > 0)
     <section class="section section-soft">
         <div class="container">
-            <div class="section-head">
-                <p class="eyebrow">Rubrik</p>
-                <div class="section-head-row">
-                    <h2 class="section-title">Jelajahi Kategori</h2>
-                    <p class="section-lead">Dari nasional hingga lingkungan, ikuti isu yang paling dekat dengan Anda.</p>
-                </div>
+            <div class="section-head section-head-row">
+                <h2 class="section-title">Jelajahi rubrik</h2>
+                <p class="section-lead">Dari nasional hingga lingkungan, ikuti isu yang paling dekat dengan Anda.</p>
             </div>
 
             <div class="category-grid">
@@ -132,7 +113,6 @@
         <div class="container">
             <div class="newsletter-panel">
                 <div>
-                    <p class="eyebrow">Surat Redaksi</p>
                     <h2 class="section-title">Dapatkan ringkasan kabar pilihan.</h2>
                     <p class="section-lead">Fitur langganan akan aktif ketika integrasi newsletter siap.</p>
                 </div>

@@ -1,9 +1,10 @@
 <x-layouts.public :title="$title" :meta-description="$metaDescription" :categories="$categories" :active-category="$activeCategory">
+    <div class="read-progress" data-read-progress aria-hidden="true"><span></span></div>
     <article class="article-page">
         <div class="container container-article">
             <div class="article-breadcrumb">
                 <a href="{{ route('home') }}">Beranda</a>
-                <span aria-hidden="true">/</span>
+                <span aria-hidden="true">&rsaquo;</span>
                 @if($article->category_slug)
                     <a href="{{ route('category.show', $article->category_slug) }}">{{ $article->category_name }}</a>
                 @else
@@ -12,7 +13,7 @@
             </div>
 
             @if($article->isAdvertorial())
-                <div class="advertorial-disclosure" role="note" style="margin:0 0 16px;padding:12px 14px;border:1px solid #b45309;background:#fffbeb;border-radius:6px;font:600 13px Arial,sans-serif;color:#7c2d12;">
+                <div class="advertorial-disclosure" role="note">
                     <span>{{ $article->advertorialLabel() }}</span>
                     @if(trim((string) $article->disclosure) !== '')
                         <span style="display:block;margin-top:6px;font-weight:400;">{{ $article->disclosure }}</span>
@@ -21,7 +22,6 @@
             @endif
 
             <header class="article-header">
-                <p class="eyebrow">{{ $article->category_name }}</p>
                 <h1 class="article-title">{{ $article->title }}</h1>
                 @if($article->excerpt_text)
                     <p class="article-lead">{{ $article->excerpt_text }}</p>
@@ -55,7 +55,7 @@
 
         <div class="container container-article">
             <div class="article-layout">
-                <div class="article-body">
+                <div class="article-body" data-article-body>
                     {!! $article->sanitized_body_html !!}
 
                     <div class="article-tags">
@@ -76,9 +76,17 @@
                     </div>
                     <div class="sidebar-block">
                         <p class="eyebrow">Bagikan</p>
-                        <p class="sidebar-text">Salin tautan artikel ini untuk dibagikan.</p>
-                        <button class="btn-secondary" type="button" data-copy-link data-copy-text="{{ url()->current() }}">Salin tautan</button>
-                        <p class="form-note" data-copy-note aria-live="polite"></p>
+                        @php
+                            $shareUrl = urlencode(url()->current());
+                            $shareText = urlencode($article->title);
+                        @endphp
+                        <div class="share-list">
+                            <a class="share-btn" href="https://wa.me/?text={{ $shareText }}%20{{ $shareUrl }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                            <a class="share-btn" href="https://twitter.com/intent/tweet?text={{ $shareText }}&url={{ $shareUrl }}" target="_blank" rel="noopener noreferrer">X</a>
+                            <a class="share-btn" href="https://www.facebook.com/sharer/sharer.php?u={{ $shareUrl }}" target="_blank" rel="noopener noreferrer">Facebook</a>
+                            <button class="share-btn" type="button" data-copy-link data-copy-text="{{ url()->current() }}">Salin tautan</button>
+                        </div>
+                        <p class="form-note" data-copy-note aria-live="polite" style="margin-top:10px"></p>
                     </div>
                 </aside>
             </div>
@@ -88,8 +96,7 @@
     <section class="section" id="komentar">
         <div class="container container-article">
             <div class="section-head">
-                <p class="eyebrow">Diskusi</p>
-                <h2 class="section-title">Komentar Pembaca</h2>
+                                <h2 class="section-title">Komentar Pembaca</h2>
             </div>
 
             @if (session('comment_status'))
@@ -138,11 +145,10 @@
     <section class="section section-soft">
         <div class="container">
             <div class="section-head">
-                <p class="eyebrow">Baca Juga</p>
-                <div class="section-head-row">
+                                <div class="section-head-row">
                     <h2 class="section-title">Artikel Terkait</h2>
                     @if($article->category_slug)
-                        <a class="section-link" href="{{ route('category.show', $article->category_slug) }}">Lebih banyak di {{ $article->category_name }} <span aria-hidden="true">→</span></a>
+                        <a class="section-link" href="{{ route('category.show', $article->category_slug) }}">Lebih banyak di {{ $article->category_name }} <span aria-hidden="true">&rarr;</span></a>
                     @endif
                 </div>
             </div>

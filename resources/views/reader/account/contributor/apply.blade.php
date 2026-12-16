@@ -53,7 +53,7 @@
                                 <textarea id="motivation" name="motivation" rows="5" required minlength="20" maxlength="2000">{{ old('motivation') }}</textarea>
                             </div>
 
-                            <div style="margin:18px 0; padding:14px; border:1px solid #e5e1da; background:#faf9f7;">
+                            <div style="margin:18px 0; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--surface-2);">
                                 <h2 style="margin:0 0 8px; font-size:18px;">Syarat & Pernyataan Kontributor (DRAFT TEKNIS)</h2>
                                 <p class="muted" style="font-size:12px; margin:0 0 10px;">DRAFT TEKNIS — butuh persetujuan pemilik dan peninjauan hukum sebelum diberlakukan sebagai ketentuan resmi. Versi: <code>{{ $consentVersion }}</code></p>
                                 <pre style="white-space:pre-wrap; font-family:inherit; font-size:13px; line-height:1.7; margin:0 0 12px;">{{ $consentText }}</pre>

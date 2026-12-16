@@ -40,7 +40,7 @@
                         </div>
 
                         <div class="pagination-wrap">
-                            {{ $articles->links() }}
+                            {{ $articles->links('vendor.pagination.lantang') }}
                         </div>
                     @else
                         <div class="empty-state">

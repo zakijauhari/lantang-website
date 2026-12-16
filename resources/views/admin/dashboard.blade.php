@@ -55,7 +55,7 @@
     </div>
 </div>
 
-<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+<div class="grid cols-3">
     <div class="card"><div class="stat-label">Pesan Kontak Baru</div><div class="stat-value">{{ $stats['messages_new'] }}</div></div>
     <div class="card"><div class="stat-label">Komentar Pending</div><div class="stat-value">{{ $stats['comments_pending'] }}</div></div>
     <div class="card"><div class="stat-label">Total User</div><div class="stat-value">{{ $stats['users_total'] }}</div></div>

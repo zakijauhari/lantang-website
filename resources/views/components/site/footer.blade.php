@@ -4,7 +4,7 @@
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
-                <div class="footer-wordmark">LANTANG<span class="brand-dot">.</span><span class="brand-com">COM</span></div>
+                <div class="footer-wordmark"><svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><rect class="logo-bg" width="32" height="32" rx="9"/><circle class="logo-dot" cx="11.5" cy="16" r="4.6"/><path class="logo-arc" d="M18.5 10.5a8 8 0 0 1 0 11"/><path class="logo-arc logo-arc-2" d="M23.5 7.2a13 13 0 0 1 0 17.6"/></svg><span>Lantang<span class="brand-dot">.</span><span class="brand-com">com</span></span></div>
                 <p class="footer-tagline">{{ config('site.tagline') }}</p>
                 <p class="footer-about">Portal berita digital yang mengutamakan kejelasan fakta, konteks yang utuh, dan keberanian bertanya demi kepentingan publik.</p>
             </div>

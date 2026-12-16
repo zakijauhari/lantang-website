@@ -30,7 +30,7 @@
         <button class="btn" type="submit">Cari</button>
     </form>
 
-    <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+    <div class="grid cols-4">
         @forelse($mediaItems as $item)
             <div style="border:1px solid #e6e2db;border-radius:10px;overflow:hidden;background:#fff;">
                 <div style="aspect-ratio:4/3;background:#f3f2ee;display:flex;align-items:center;justify-content:center;overflow:hidden;">

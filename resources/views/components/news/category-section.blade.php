@@ -12,14 +12,11 @@
 
 <section class="category-highlight">
     <div class="category-highlight-head">
-        <div>
-            <p class="eyebrow">Rubrik</p>
-            <h2 class="section-title section-title-sm">{{ $catName }}</h2>
-        </div>
-        <a class="section-link" href="{{ route('category.show', $catSlug) }}">Lihat rubrik <span aria-hidden="true">→</span></a>
+        <h2 class="category-highlight-name">{{ $catName }}</h2>
+        <a class="section-link" href="{{ route('category.show', $catSlug) }}" aria-label="Lihat semua berita {{ $catName }}">Lihat semua</a>
     </div>
-    <a class="category-highlight-media" href="{{ route('article.show', $slug) }}">
-        <img src="{{ $image }}" alt="{{ $title }}" loading="lazy">
+    <a class="category-highlight-media" href="{{ route('article.show', $slug) }}" tabindex="-1" aria-hidden="true">
+        <img src="{{ $image }}" alt="" loading="lazy">
     </a>
     <div class="category-highlight-body">
         <p class="news-date"><time datetime="{{ $dateIso }}">{{ $dateLabel }}</time></p>
